@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAIN SURVIVAL</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;600;800;900&display=swap');
+
+:root {
+  --bg:#090b18; --panel:#151a30; --purple:#a78bfa;
+  --pink:#f472b6; --cyan:#67e8f9; --green:#4ade80;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:white;
+ font-family:'Noto Sans KR',sans-serif;
+ min-height:100vh;
+ background-image:
+ radial-gradient(ellipse at 10% 10%,#34205b66,transparent 40%),
+ radial-gradient(ellipse at 90% 90%,#123f5066,transparent 40%);
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.container{max-width:900px;margin:auto;padding:25px 20px 60px}
+header{text-align:center;padding:22px 0 28px}
+.logo{
+ font-family:'Black Han Sans';font-size:clamp(38px,8vw,68px);
+ letter-spacing:2px;
+ background:linear-gradient(90deg,#a78bfa,#f472b6,#67e8f9);
+ color:transparent;background-clip:text;
+}
+.subtitle{color:#a5b4fc;letter-spacing:5px;font-size:12px;font-weight:800}
+.tag{
+ display:inline-block;background:#30234f;border:1px solid #7956bb;
+ color:#c4b5fd;border-radius:30px;padding:7px 16px;
+ font-size:12px;margin-top:15px;
+}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat,.panel{
+ background:#151a30;border:1px solid #343b5c;
+ border-radius:17px;padding:17px;
+}
+.stat{text-align:center}
+.stat small{color:#94a3b8;font-size:11px}
+.stat strong{display:block;font-size:25px;margin-top:5px}
+.progress-wrap{height:8px;background:#29304b;border-radius:10px;overflow:hidden;margin:12px 0 23px}
+.progress{height:100%;width:0;background:linear-gradient(90deg,#a78bfa,#f472b6,#67e8f9);transition:.4s}
+.panel{padding:clamp(20px,5vw,38px)}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.category{color:#67e8f9;font-size:12px;font-weight:900;letter-spacing:2px}
+.level{color:#fbbf24;font-size:12px}
+h2{font-size:clamp(22px,5vw,32px);margin:22px 0 12px}
+.description{color:#cbd5e1;line-height:1.8;font-size:15px}
+.question{
+ background:#0c1125;border:1px solid #3d4168;
+ padding:25px 15px;border-radius:15px;text-align:center;
+ margin:23px 0;font-size:clamp(19px,4vw,28px);
+ font-weight:900;line-height:1.8;white-space:pre-line;
+}
+.input{
+ width:100%;padding:17px;background:#0c1125;
+ border:1px solid #535b83;border-radius:12px;color:white;
+ font-size:18px;outline:none;text-align:center;
+}
+.input:focus{border-color:#a78bfa;box-shadow:0 0 15px #a78bfa44}
+.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{
+ border:0;border-radius:11px;padding:14px 20px;
+ font-weight:900;transition:.2s;flex:1;
+}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.15)}
+.primary{background:linear-gradient(100deg,#8b5cf6,#d946ef);color:white}
+.secondary{background:#29304b;color:#cbd5e1}
+.hint{background:#28213e;border:1px solid #65518c;color:#d8b4fe}
+.feedback{margin-top:15px;padding:15px;border-radius:12px;display:none;line-height:1.7}
+.feedback.good{display:block;background:#123528;border:1px solid #22c55e;color:#86efac}
+.feedback.bad{display:block;background:#38202b;border:1px solid #f472b6;color:#f9a8d4}
+.feedback.info{display:block;background:#252345;border:1px solid #a78bfa;color:#ddd6fe}
+.mission-list{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+.mission-dot{background:#252c47;padding:11px 5px;text-align:center;border-radius:9px;color:#94a3b8;font-size:12px}
+.mission-dot.done{background:#153d36;color:#86efac}
+.mission-dot.current{outline:2px solid #a78bfa;color:white}
+.hidden{display:none!important}
+.center{text-align:center}
+.big{font-family:'Black Han Sans';font-size:clamp(38px,8vw,64px);margin:15px 0}
+.rank{font-size:28px;color:#fbbf24;font-weight:900;margin:20px}
+.choice{display:block;width:100%;text-align:left;padding:15px;margin:9px 0;background:#202641;border:1px solid #424c70;border-radius:11px;color:white}
+.choice:hover{border-color:#a78bfa;background:#30244c}
+.choice.selected{border-color:#a78bfa;background:#3b2b60}
+.footer{text-align:center;color:#64748b;font-size:11px;margin-top:30px}
+@media(max-width:500px){
+ .container{padding:12px}
+ .stats{gap:6px}
+ .stat{padding:12px 5px}
+ .stat strong{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+ <div class="subtitle">2026 · CREATIVE CLASS</div>
+ <div class="logo">BRAIN SURVIVAL</div>
+ <div class="subtitle">THINK HARDER · PLAY SMARTER</div>
+ <div class="tag">⚡ 중학교 2학년 창체 특별 미션</div>
+</header>
+
+<div class="stats">
+ <div class="stat"><small>현재 점수</small><strong id="score">0</strong></div>
+ <div class="stat"><small>남은 시간</small><strong id="timer">45:00</strong></div>
+ <div class="stat"><small>미션 진행</small><strong id="count">0 / 8</strong></div>
+</div>
+
+<div class="progress-wrap">
+ <div class="progress" id="progress"></div>
+</div>
+
+<section id="start" class="panel center">
+ <div style="font-size:55px">🧠</div>
+ <h2>당신의 두뇌를 시험할 시간!</h2>
+ <p class="description">
+ 총 8개의 미션을 해결하고 최종 마스터에 도전하세요.<br>
+ 숫자 추리, 암호 해독, 논리 퀴즈, 관찰력 테스트까지!<br>
+ 모든 미션은 랜덤 순서로 등장합니다.
+ </p>
+ <div class="question">
+ 🎯 TOTAL 8 MISSIONS
+ ⏱ 제한 시간 45분
+ 🏆 최고 점수 800점
+ </div>
+ <p style="color:#fbbf24;font-size:13px">
+ ※ 힌트를 사용하면 해당 미션 점수가 감소합니다.
+ </p>
+ <button class="btn primary" onclick="startGame()" style="width:100%;max-width:350px">
+ 🚀 SURVIVAL START
+ </button>
+</section>
+
+<section id="game" class="panel hidden">
+ <div class="topline">
+  <span class="category" id="category">PATTERN LAB</span>
+  <span class="level">★ CHALLENGE LEVEL</span>
+ </div>
+ <h2 id="title"></h2>
+ <p class="description" id="description"></p>
+ <div class="question" id="question"></div>
+ <div id="answerArea"></div>
+ <div class="actions">
+  <button class="btn hint" onclick="showHint()">💡 힌트</button>
+  <button class="btn primary" onclick="checkAnswer()">정답 확인 →</button>
+ </div>
+ <div class="feedback" id="feedback"></div>
+ <div class="actions">
+  <button class="btn secondary hidden" id="next" onclick="nextMission()">다음 미션 →</button>
+ </div>
+ <div class="mission-list" id="missionList"></div>
+</section>
+
+<section id="result" class="panel center hidden">
+ <div style="font-size:65px" id="resultEmoji">🏆</div>
+ <h2>MISSION COMPLETE!</h2>
+ <div class="big" id="finalScore">0 P</div>
+ <div class="rank" id="rank"></div>
+ <p class="description" id="resultText"></p>
+ <div class="question" id="resultDetail"></div>
+ <button class="btn primary" onclick="location.reload()" style="width:100%">
+ 🔄 다시 도전하기
+ </button>
+</section>
+
+<div class="footer">
+ BRAIN SURVIVAL · THINK DIFFERENT · NEVER GIVE UP
+</div>
+</div>
+
+<script>
+const missions=[
+
+{
+ title:"숫자의 규칙을 찾아라!",
+ category:"01 · PATTERN LAB",
+ desc:"규칙을 발견하고 다음에 올 숫자를 입력하세요.",
+ q:"2 → 6 → 12 → 20 → 30 → ?",
+ type:"text",
+ answer:["42"],
+ hint:"연속된 두 숫자의 차이를 구해보세요.",
+ explain:"차이는 4, 6, 8, 10, 12입니다. 따라서 30+12=42!"
+},
+
+{
+ title:"비밀 암호 해독",
+ category:"02 · SECRET CODE",
+ desc:"알파벳이 일정한 규칙으로 바뀌었습니다. 원래 단어를 찾아보세요.",
+ q:"KHOOR\n\n힌트: 모든 알파벳이 원래 위치에서 3칸 뒤로 이동했습니다.",
+ type:"text",
+ answer:["HELLO"],
+ hint:"K는 H, H는 E로 바뀝니다. 알파벳을 3칸 앞당기세요.",
+ explain:"KHOOR에서 각 알파벳을 3칸 앞당기면 HELLO입니다."
+},
+
+{
+ title:"논리 스도쿠",
+ category:"03 · SUDOKU CHALLENGE",
+ desc:"각 가로줄과 세로줄에는 1~4가 한 번씩만 등장합니다. 빈칸을 채우세요.",
+ q:"1   2   3   4\n3   4   1   2\n2   1   4   3\n4   3   2   ?",
+ type:"text",
+ answer:["1"],
+ hint:"마지막 줄에서 이미 등장한 숫자를 확인하세요.",
+ explain:"마지막 줄에는 4, 3, 2가 있으므로 빠진 숫자는 1입니다."
+},
+
+{
+ title:"수학자의 함정",
+ category:"04 · MATH TRAP",
+ desc:"문제를 잘 읽어보세요. 성급하게 계산하면 틀릴 수 있습니다.",
+ q:"고양이 3마리가 쥐 3마리를 잡는 데 3분이 걸립니다.\n그렇다면 고양이 100마리가 쥐 100마리를 잡는 데 걸리는 시간은?",
+ type:"text",
+ answer:["3","3분","3분입니다"],
+ hint:"고양이 한 마리가 쥐 한 마리를 잡는 데 걸리는 시간을 생각하세요.",
+ explain:"고양이 한 마리가 쥐 한 마리를 잡는 데 3분입니다. 100마리가 동시에 잡으면 역시 3분입니다."
+},
+
+{
+ title:"이진수 암호",
+ category:"05 · BINARY CODE",
+ desc:"컴퓨터는 0과 1로 정보를 표현합니다. 아래 8비트 ASCII 암호를 해독하세요.",
+ q:"01001000   01001001\n\n두 글자의 영어 단어는?",
+ type:"text",
+ answer:["HI","하이"],
+ hint:"01001000은 H, 01001001은 I를 의미합니다.",
+ explain:"이진수를 ASCII 코드로 변환하면 H와 I, 즉 HI입니다."
+},
+
+{
+ title:"숫자 패턴의 비밀",
+ category:"06 · SEQUENCE MASTER",
+ desc:"아래 수열은 특별한 읽기 규칙을 따릅니다. 다음 숫자를 입력하세요.",
+ q:"1 → 11 → 21 → 1211 → 111221 → ?",
+ type:"text",
+ answer:["312211"],
+ hint:"앞의 숫자를 읽어보세요. 1은 '1이 하나', 11은 '1이 두 개'입니다.",
+ explain:"111221은 '1이 세 개, 2가 두 개, 1이 하나'이므로 312211입니다."
+},
+
+{
+ title:"명탐정의 추리",
+ category:"07 · DETECTIVE",
+ desc:"전구가 있는 방은 문이 닫혀 있습니다. 밖에는 스위치 3개가 있습니다. 백열전구는 하나뿐이고, 방 안에는 단 한 번만 들어갈 수 있습니다.",
+ q:"어떤 스위치가 전구를 켜는지 알아내려면?",
+ type:"choice",
+ options:[
+  "스위치 하나를 켜고 방에 들어간다.",
+  "첫 번째 스위치를 켜고 잠시 기다린 뒤 끄고, 두 번째 스위치를 켠 후 방에 들어간다.",
+  "세 스위치를 모두 켜고 들어간다.",
+  "세 스위치를 차례로 빠르게 켰다 끈다."
+ ],
+ answer:["1"],
+ hint:"백열전구는 빛뿐 아니라 열도 발생합니다.",
+ explain:"첫 번째 스위치를 켜고 충분히 기다린 후 끕니다. 두 번째 스위치를 켜고 방에 들어갑니다. 불이 켜져 있으면 두 번째, 꺼져 있지만 뜨거우면 첫 번째, 차가우면 세 번째 스위치입니다."
+},
+
+{
+ title:"최종 미션: 거짓말쟁이를 찾아라!",
+ category:"08 · FINAL BOSS",
+ desc:"세 사람 중 범인은 한 명입니다. 세 사람 중 단 한 명만 진실을 말합니다.",
+ q:"A: 범인은 B야.\nB: 범인은 B 또는 C야.\nC: 범인은 A 또는 C야.\n\n범인은 누구일까요?",
+ type:"text",
+ answer:["A"],
+ hint:"범인이 A라면 A와 B의 말은 거짓이고 C의 말만 참입니다.",
+ explain:"범인이 A라면 A의 말은 거짓, B의 말도 거짓, C의 말은 참입니다. 범인이 B라면 A와 C가 참이고, 범인이 C라면 B와 C가 참입니다. 따라서 진실을 말하는 사람이 한 명뿐인 경우는 A뿐입니다."
+}
+
+];
+
+let order=[],index=0,score=0,completed=0;
+let usedHint=false,locked=false,remaining=2700;
+let interval;
+let correctCount=0,wrongCount=0;
+
+const $=id=>document.getElementById(id);
+
+function shuffle(arr){
+ return [...arr].sort(()=>Math.random()-.5);
+}
+
+function startGame(){
+ $("start").classList.add("hidden");
+ $("game").classList.remove("hidden");
+ order=shuffle(missions);
+ interval=setInterval(()=>{
+  remaining--;
+  updateTimer();
+  if(remaining<=0)finish();
+ },1000);
+ render();
+}
+
+function updateTimer(){
+ const m=Math.floor(remaining/60);
+ const s=remaining%60;
+ $("timer").textContent=
+  String(m).padStart(2,"0")+":"+
+  String(s).padStart(2,"0");
+ $("timer").style.color=remaining<300?"#fb7185":"white";
+}
+
+function render(){
+ const m=order[index];
+ usedHint=false;
+ locked=false;
+
+ $("category").textContent=m.category;
+ $("title").textContent=m.title;
+ $("description").textContent=m.desc;
+ $("question").textContent=m.q;
+
+ $("feedback").className="feedback";
+ $("feedback").textContent="";
+ $("next").classList.add("hidden");
+
+ if(m.type==="choice"){
+  $("answerArea").innerHTML='<div id="choices"></div>';
+
+  m.options.forEach((v,i)=>{
+   const b=document.createElement("button");
+   b.className="choice";
+   b.textContent=String.fromCharCode(65+i)+". "+v;
+
+   b.onclick=()=>{
+    if(locked)return;
+
+    document.querySelectorAll(".choice")
+      .forEach(x=>x.classList.remove("selected"));
+
+    b.classList.add("selected");
+    $("answer").value=String(i);
+   };
+
+   $("choices").appendChild(b);
+  });
+
+  const hidden=document.createElement("input");
+  hidden.type="hidden";
+  hidden.id="answer";
+  $("answerArea").appendChild(hidden);
+
+ }else{
+  $("answerArea").innerHTML=
+   '<input class="input" id="answer" autocomplete="off" placeholder="정답을 입력하세요">';
+
+  $("answer").addEventListener("keydown",e=>{
+   if(e.key==="Enter")checkAnswer();
+  });
+
+  $("answer").focus();
+ }
+
+ updateStats();
+}
+
+function updateStats(){
+ $("score").textContent=score;
+ $("count").textContent=completed+" / 8";
+ $("progress").style.width=(completed/8*100)+"%";
+
+ $("missionList").innerHTML=order.map((m,i)=>
+  `<div class="mission-dot ${i<index?"done":i===index?"current":""}">
+   ${i<index?"✓":"MISSION "+(i+1)}
+  </div>`
+ ).join("");
+}
+
+function normalize(v){
+ return v.trim().toUpperCase().replace(/\s+/g,"");
+}
+
+function checkAnswer(){
+ if(locked)return;
+
+ const m=order[index];
+ const v=$("answer").value;
+
+ if(!v.trim()){
+  $("feedback").className="feedback bad";
+  $("feedback").textContent="정답을 먼저 입력하거나 선택하세요!";
+  return;
+ }
+
+ if(m.answer.map(normalize).includes(normalize(v))){
+  locked=true;
+
+  let points=100-(usedHint?30:0);
+  score+=points;
+  correctCount++;
+  completed++;
+
+  $("feedback").className="feedback good";
+  $("feedback").innerHTML=
+   "🎉 정답입니다! +"+points+"점<br>"+m.explain;
+
+  $("next").classList.remove("hidden");
+  $("answer").disabled=true;
+
+  document.querySelectorAll(".choice")
+    .forEach(x=>x.disabled=true);
+
+ }else{
+  wrongCount++;
+
+  $("feedback").className="feedback bad";
+  $("feedback").textContent=
+   "아쉽지만 오답입니다. 다시 생각해 보세요! 🤔";
+ }
+
+ updateStats();
+}
+
+function showHint(){
+ if(locked)return;
+
+ const m=order[index];
+ usedHint=true;
+
+ $("feedback").className="feedback info";
+ $("feedback").textContent=
+  "💡 힌트: "+m.hint+" (힌트 사용 시 30점 감점)";
+}
+
+function nextMission(){
+ index++;
+
+ if(index>=order.length){
+  finish();
+ }else{
+  render();
+ }
+}
+
+function finish(){
+ clearInterval(interval);
+
+ $("game").classList.add("hidden");
+ $("result").classList.remove("hidden");
+
+ const rank=
+  score>=700?"BRAIN MASTER":
+  score>=550?"GENIUS":
+  score>=400?"CHALLENGER":
+  score>=200?"EXPLORER":"ROOKIE";
+
+ const emoji=
+  score>=700?"👑":
+  score>=550?"🏆":
+  score>=400?"🥇":
+  score>=200?"🚀":"🧠";
+
+ $("resultEmoji").textContent=emoji;
+ $("finalScore").textContent=score+" P";
+ $("rank").textContent=rank;
+
+ $("resultText").textContent=
+  score>=700?
+  "놀라운 실력입니다! 당신은 진정한 두뇌 마스터입니다!":
+  score>=400?
+  "훌륭합니다! 논리력과 추리력이 빛났습니다!":
+  "도전을 완주했습니다! 다음에는 더 높은 점수에 도전해 보세요!";
+
+ $("resultDetail").textContent=
+  "완료 미션: "+completed+" / 8\n"+
+  "정답 횟수: "+correctCount+"\n"+
+  "오답 시도: "+wrongCount+"\n"+
+  "최종 점수: "+score+"점\n"+
+  "남은 시간: "+Math.floor(remaining/60)+"분 "+
+  (remaining%60)+"초";
+}
+</script>
+</body>
+</html>
